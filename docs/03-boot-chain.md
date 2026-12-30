@@ -112,10 +112,11 @@ verbatim, the usual order is: write the DOM first, boot from it, then patch.
 
 ## Serial console
 
-The mainboard `SERIAL_B` header (115200 8N1) carries the BIOS POST, GRUB (both menu and
-`grub>` CLI), the ARC initramfs and the DSM kernel console (`console=ttyS0,115200n8` is in
-the ARC cmdline; with `loglevel=0` the kernel is quiet on it). The Arduino/USB-TTL is reset
-when the port is opened, so start the logger before powering/rebooting the NAS.
+The mainboard `SERIAL_B` header (115200 8N1, 3.3 V TTL) carries the BIOS POST, GRUB (both menu
+and `grub>` CLI), the ARC initramfs and the DSM kernel console (`console=ttyS0,115200n8` is in
+the ARC cmdline; with `loglevel=0` the kernel is quiet on it). **How to wire the adapter and
+open a terminal is in [`07-serial-console.md`](07-serial-console.md).** Opening the port resets
+an Arduino/USB-TTL adapter, so start the logger before powering/rebooting the NAS.
 
 PC helpers (`scripts/pc/`, env `PX4_SERIAL_PORT` default COM7):
 

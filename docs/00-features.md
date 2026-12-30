@@ -1,7 +1,7 @@
 # 00 — What you get: feature catalogue with pictures
 
 This page is the "brochure": every feature of this setup, what it does for you, and what it
-looks like on the front panel. Technical detail lives in the other docs (`01`–`06`).
+looks like on the front panel. Technical detail lives in the other docs (`01`–`07`).
 
 > All LCD pictures are **reference renders of the real 128×64 monochrome display**, drawn by
 > `lcd/preview_local.py` with sample data (IP `192.168.1.10`, fake CPU/temps) and scaled up
@@ -170,7 +170,7 @@ stateDiagram-v2
 | `scripts/nas/verify-state.sh` | read-only "is everything as documented?" report |
 | `scripts/pc/*` | env-configured SSH helpers (no credentials in files), serial boot-log daemon, GRUB serial console driver, reboot timer |
 | `lcd/preview/*.png`, `preview_local.py`, `test_*.py` | 27 reference renders + offline tests for the UI, backlight logic and shutdown prompt (no hardware needed) |
-| `docs/01`–`docs/06` | exact state, step-by-step reproduction, boot chain/recovery, LCD, DSM tweaks, troubleshooting |
+| `docs/01`–`docs/07` | exact state, step-by-step reproduction, boot chain/recovery, LCD, DSM tweaks, troubleshooting, serial console wiring |
 
 ---
 
@@ -179,12 +179,14 @@ stateDiagram-v2
 - **Not a general DSM 7 guide for any x86 box**: it is tuned for the PX4-300D (ARC 1.4.8 is the
   last ARC line that works on this board; DS423+ is the tested model; 4-bay SATA layout).
 - **No video output**: the PX4 has no VGA/HDMI; the serial header (`SERIAL_B`) is the only
-  console, and the LCD is the only local display.
+  console (wiring and terminal setup: [`07-serial-console.md`](07-serial-console.md)), and the
+  LCD is the only local display.
 - **No hardware transcoding / Photos face recognition** on this Atom: DSM 7 runs, but
   CPU-heavy packages are slow by nature (2 cores, 2 GB).
 - **The LCD UI is read-only monitoring + backlight + power**: it does not start/stop packages
   or change DSM settings.
-- **Tested hardware**: stock PX4-300D mainboard and front panel, HUA723030ALA640 3 TB disks
-  (the 127 MiB ARCBOOT gap is from that DSM layout; other disks may need `mk-arcboot.sh` to
-  find a different gap or ARCBOOT to live on another disk).
+- **Tested hardware**: stock PX4-300D mainboard and front panel, SATA disks partitioned by DSM
+  in the standard 4-bay layout (system + swap + data partitions, with a ~127 MiB unused gap
+  between swap and data). Disks with a different layout may need ARCBOOT on another disk or
+  cannot use the SATA fast path — everything else works without it.
 - **Tailscale** needs your own account/auth key; nothing is pre-authenticated in this repo.

@@ -146,6 +146,8 @@ shows most of the state at once.
 - `/tmp` is tmpfs. Re-upload helpers or keep the repo on `/volume1/px4`.
 
 **Serial log empty or `Access is denied` on COM7**
+- Wiring, pinout and terminal settings are in `07-serial-console.md` (3.3 V TTL, 115200 8N1,
+  TX/RX crossed for a USB-TTL adapter, not crossed for an Arduino held in reset).
 - Only one process can own the serial port: make sure no old `serial_daemon.py` is running
   (stop it with its task manager / kill the python process) before starting a new one.
 - Opening the port resets the Arduino (~2.5 s); start the daemon before rebooting the NAS.

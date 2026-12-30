@@ -60,7 +60,7 @@ addons/ (46 dirs), configs/, custom/, patches/, users/, ssh/ (sshd_config, modul
 Removed from ARC3 by `build-arc3.sh`: every other platform's module tarball (epyc7002, …),
 `.bash_history`, generated SSH host keys, `lost+found`.
 
-### SATA disk 1 (`/dev/sata1`, HUA723030ALA640 3 TB, member of md0/md1/md2)
+### SATA disk 1 (`/dev/sata1`, member of md0/md1/md2, DSM standard partition layout)
 
 ```
 p1  2048s   – 4982527s   ext4         raid (DSM system partition, md0)
@@ -172,7 +172,7 @@ governor=performance kexecboot
   --socket=/run/tailscale/tailscaled.sock --port=41641`; CLI:
   `/usr/local/tailscale/tailscale --socket=/run/tailscale/tailscaled.sock status`.
 
-## 6. Measured timings (Atom D525, 3 TB HDDs)
+## 6. Measured timings (Atom D525, SATA HDD array)
 
 | What | Before | After |
 |---|---|---|

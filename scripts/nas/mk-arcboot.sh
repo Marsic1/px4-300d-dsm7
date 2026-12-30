@@ -1,8 +1,8 @@
 #!/bin/sh
 # mk-arcboot.sh - create the ARCBOOT GPT partition in the free gap between partition 2
-# (swap) and partition 3 (data) of a DSM data disk.  The gap is ~127 MiB on the 3 TB
-# HUA723030ALA640 disks used in the PX4-300D; it lies outside md0/md1/md2, so the RAID
-# is not touched.  Run as root on DSM.  Usage: mk-arcboot.sh [/dev/sata1]
+# (swap) and partition 3 (data) of a DSM data disk.  With DSM's standard partition layout
+# this gap is ~127 MiB; it lies outside md0/md1/md2, so the RAID is not touched.
+# Run as root on DSM.  Usage: mk-arcboot.sh [/dev/sata1]
 set -e
 DISK="${1:-/dev/sata1}"
 [ "$(id -u)" = 0 ] || { echo "mk-arcboot.sh: run as root" >&2; exit 1; }

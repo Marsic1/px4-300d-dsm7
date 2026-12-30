@@ -5,10 +5,12 @@ loader kernel/initrd to a SATA disk (ARCBOOT) → LCD UI + power button → DSM 
 Each part ends with a verification step; `scripts/nas/verify-state.sh` covers everything.
 
 > Warnings before you start
-> - A fresh DSM 7 install **wipes the disks** (DSM 6/7 partition layout is created). Back up.
-> - Writing the DOM (`dom-write.py`) destroys the loader that was on it. The stock PX4-300D
->   DOM holds the old Jun/DSM 6 loader; after this procedure it holds ARC 1.4.8. If you want
->   to keep DSM 6 as a fallback, dump the DOM first: `dd if=/dev/usb1 of=/volume1/dom-backup.img bs=1M`.
+> - A fresh DSM 7 install **wipes the disks** (a new DSM partition layout is created). Back up.
+> - Writing the DOM (`dom-write.py`) destroys whatever was on it. The DOM may hold the
+>   original Lenovo/Iomega software (its factory bootloader/firmware), a third-party DSM
+>   loader or a previous ARC install — after this procedure it holds ARC 1.4.8. If you might
+>   ever want the old contents back, dump the DOM first (while booted from the ARC stick):
+>   `dd if=/dev/usb1 of=/volume1/dom-backup.img bs=1M`.
 > - Partition edits (`mk-arcboot.sh`) only touch the unused gap between p2 and p3; they do
 >   not resize md0/md1/md2. Still, do this with a backup and do not interrupt it.
 > - `/tmp` on DSM is a ~980 MiB tmpfs wiped on reboot. Scripts copied there must be re-uploaded
@@ -18,19 +20,24 @@ Each part ends with a verification step; `scripts/nas/verify-state.sh` covers ev
 
 ## 0. What you need
 
-- PX4-300D with its internal DOM (956 MiB) and at least one 3 TB disk already in the DSM array
-  (the ARCBOOT gap exists on the stock 3 TB HITACHI HUA723030ALA640 layout; check with
-  `parted -m -s /dev/sata1 unit s print free`).
+- PX4-300D with its internal DOM (956 MiB) and at least one SATA disk already in the DSM
+  array. `mk-arcboot.sh` needs a free gap of at least 130000 sectors (~127 MiB) between
+  partition 2 (swap) and partition 3 (data) of that disk; DSM's standard partition layout on
+  the disks of this unit leaves such a gap. Check yours before starting:
+  `parted -m -s /dev/sata1 unit s print free` (look for a `free` line between p2 and p3). If
+  your disks have no gap, ARCBOOT can be created on another disk that has one (or the fast
+  path can be skipped — the setup works without it, just with the slower DOM load).
 - USB stick ≥ 4 GB for the ARC image (later only needed for recovery).
 - `arc-1.4.8-microcode.img.zip` (unzips to `arc.img`, 2 GB) — sha256 of the zip
   `0637359ada4033de771ead58786559c0a224021d75f5cb7e177f39e6af48f0c9`.
 - `DSM_DS423+_72806.pat` — sha256 `ceb0fb57773ecd49793df8474338f57cf2dd93113dfc272972636d27893cfd0f`.
 - A PC with Python 3 and `paramiko` (+ `pyserial` for the serial helpers):
   `pip install paramiko pyserial`.
-- Strongly recommended: USB-TTL adapter or Arduino on the mainboard `SERIAL_B` header
-  (115200 8N1, pins from the board edge: blank, RX, GND, TX). The PX4 has **no video output**;
-  the serial port is the only way to see GRUB, the ARC menu and kernel messages, and the only
-  rescue path if the loader breaks.
+- Strongly recommended: a 3.3 V USB-TTL adapter or an Arduino on the mainboard `SERIAL_B`
+  header (115200 8N1). The PX4 has **no video output**; the serial port is the only way to
+  see GRUB, the ARC menu and kernel messages, and the only rescue path if the loader breaks.
+  Wiring, pinout and terminal setup are explained step by step in
+  [`07-serial-console.md`](07-serial-console.md).
 
 Copy this repository to the NAS once (it will live in `/volume1/px4/px4-300d-dsm7`):
 
@@ -52,8 +59,9 @@ REPO=/volume1/px4/px4-300d-dsm7     # on the NAS
    `dd if=arc.img of=/dev/sdX bs=4M`). Label the stick `ARC`.
 2. Put the stick in a **rear USB 2.0 port** (the front blue USB 3.0 port is an FL1100 xHCI
    controller that the BIOS cannot boot from).
-3. Enter the BIOS (Del; over serial: mash `Del` right after the memory test) and set the
-   **USB stick above the internal DOM** in the boot order. Save & exit.
+3. Enter the BIOS (mash `Del` on a **USB keyboard** right after power-on; the serial port
+   shows POST progress but do not count on the BIOS taking keyboard input over serial) and set
+   the **USB stick above the internal DOM** in the boot order. Save & exit.
 4. ARC 1.4.8 boots into **Config Mode**. Open `http://<nas-ip>:7080` (login `root` / `arc`) or
    use the serial menu. Configure:
    - Model **DS423+** (geminilake), DSM **7.2.2 (72806)**, loader branch **microcode**.

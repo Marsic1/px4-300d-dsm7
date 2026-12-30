@@ -154,6 +154,7 @@ docs/
   04-lcd-ui.md                LCD hardware, screens, buttons, backlight, power button
   05-dsm-tweaks.md            dark-mode guard, package pruning, SAS fix, Tailscale
   06-troubleshooting.md       symptoms → cause → fix
+  07-serial-console.md        how to wire and use the SERIAL_B serial console (pinout, adapters, terminal)
 ```
 
 ---
@@ -178,6 +179,7 @@ docs/
 | Faster ARC load (SATA-hosted kernel) | `docs/03-boot-chain.md` | `mk-arcboot.sh`, `populate-arcboot.sh`, `fat_grub.py apply-all` |
 | Loader on the internal DOM (no USB stick) | `docs/02-reproduce.md` step 3 | `build-arc3.sh`, `dom-write.py` |
 | Faster DSM boot (dark mode / packages) | `docs/05-dsm-tweaks.md` | `install-darkmode-guard.sh`, `install-sas-notification-fix.sh` |
+| Serial console (wiring + terminal) / boot rescue | `docs/07-serial-console.md`, `docs/03-boot-chain.md` | none — adapter on the `SERIAL_B` header + `scripts/pc/serial_daemon.py` |
 
 **If you are an AI assistant:** read `docs/01-state.md` first (facts + invariants), then the doc
 for the part you are asked to change. The "Do not" list in `docs/01-state.md` matters: a few
@@ -206,7 +208,8 @@ or `/tmp`, remembering `/tmp` is wiped on reboot) and run as root there.
 ## Hardware facts
 
 - Lenovo / Iomega PX4-300D (Iomega StorCenter px4-300d), AMI BIOS 2011, **no video output**,
-  serial header `SERIAL_B` (115200 8N1, 3.3 V TTL — usable with a USB-TTL adapter / Arduino).
+  serial header `SERIAL_B` (115200 8N1, 3.3 V TTL — see [`docs/07-serial-console.md`](docs/07-serial-console.md)
+  for pinout, wiring and terminal setup).
 - Intel Atom D525 (2 cores / 4 threads, 1.8 GHz), 2 GB DDR3 (stock; DSM 7 runs fine, more RAM helps).
 - 4 SATA bays, 2 × Gigabit Ethernet, 3.5" disk trays.
 - Internal USB DOM: SMI controller, **956 MiB** visible (978944 KiB), VID 0x090c / PID 0x1000,
