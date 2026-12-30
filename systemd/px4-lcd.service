@@ -1,0 +1,15 @@
+[Unit]
+Description=PX4-300D front LCD UI (userspace ICH9 GPIO)
+DefaultDependencies=no
+After=local-fs.target
+Before=sysinit.target
+
+[Service]
+Type=simple
+Environment=PYTHONPATH=/usr/local/lcd/pylibs
+ExecStart=/usr/bin/python3 -u /usr/local/lcd/lcd_ui.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=sysinit.target

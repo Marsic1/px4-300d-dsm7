@@ -1,0 +1,16 @@
+[Unit]
+Description=Tailscale node agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStartPre=/sbin/modprobe tun
+ExecStartPre=/bin/mkdir -p /dev/net /run/tailscale
+ExecStartPre=/bin/sh -c "test -c /dev/net/tun || mknod /dev/net/tun c 10 200"
+ExecStart=/usr/local/tailscale/tailscaled --state=/usr/local/tailscale/tailscaled.state --socket=/run/tailscale/tailscaled.sock --port=41641
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

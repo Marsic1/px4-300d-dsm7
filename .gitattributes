@@ -1,0 +1,4 @@
+# Shell scripts, Python and unit files are meant for Linux (DSM): keep LF everywhere.
+* text=auto eol=lf
+*.png binary
+*.whl binary

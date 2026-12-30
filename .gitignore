@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Local serial / runtime artefacts
+serial.log
+serial*.log
+cmd.txt
+cmd.txt.tmp
+reboot_serial_slice.log
+*.log
+
+# Large binaries that are downloaded, not committed
+*.img
+*.img.zip
+*.pat
+*.tgz
+arc_initrd/
+px4-repo.tgz
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
