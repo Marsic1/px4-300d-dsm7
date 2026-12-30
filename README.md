@@ -9,6 +9,86 @@ another PX4-300D owner — or an AI assistant acting for them — can read it to
 bring a stock PX4-300D to exactly this state, or pick a single piece (LCD UI, power button,
 SATA-hosted loader) and apply only that.
 
+**Full feature catalogue with every screenshot: [`docs/00-features.md`](docs/00-features.md).**
+
+---
+
+## Features at a glance
+
+**Loader & boot**
+- DSM **7.2.2-72806 Update 11** on the PX4-300D via **ARC 1.4.8-microcode** (model DS423+).
+- ARC **minified onto the internal 956 MiB DOM** (ARC3 854 MiB, geminilake-only modules/LKMs,
+  ~386 MiB free) — boots with no USB stick plugged in.
+- ARC kernel + initrd **mirrored on a SATA disk** (`ARCBOOT`, 127 MiB ext2 in the free gap of
+  disk 1, outside the RAID) and preferred by GRUB with automatic DOM fallback: kernel/initrd
+  load in **~3 s instead of ~112 s**.
+- Quiet boot (GRUB timeout 1 s, `loglevel=0`, no boot-IP wait), automatic state verification,
+  serial/GRUB recovery tooling.
+
+**Front LCD UI** (pure userspace, no kernel module, survives DSM updates)
+- **5 info screens**: Home (CPU/RAM/uptime/IP/temp), Storage (volume/SYS/md0/md2 + sync %),
+  Network (link speed/RX/TX/IP/Tailscale IP/MAC), System (DSM/kernel/temp/UPS/MAC),
+  Disks (BAY 1–4 temp + SMART health).
+- **Boot splash** (Iomega swirl + animated `booting DSM…`), **night clock**, **alert banner**
+  (RAID degraded / CPU ≥ 80 °C / volume ≥ 90 % full).
+- **Settings overlay** (idle dim, idle screen-off, auto screen rotation, night clock).
+- **Backlight**: high / medium / low / auto (time of day) / off, long-press shortcuts, 2 s
+  popup, state persisted across reboots.
+
+**Power button**
+- Pressing the front power button shows **`SHUTDOWN? / TOP = YES / CANCEL IN 10`** on the LCD;
+  the **upper button confirms**, pressing power again or waiting 10 s cancels; confirmed
+  shutdown runs `synopoweroff` and shows `SHUTTING DOWN`. `REBOOTING`/`SHUTTING DOWN` also
+  appear on DSM-initiated reboots. The ACPI key is grabbed from the first second of userspace;
+  if the service dies, stock behaviour returns.
+
+**DSM tweaks**
+- **Dark-mode boot guard**: no 1–3.5 min `darkgen` rebuild on every boot (rebuilds only after
+  DSM/package changes).
+- Unused packages removed; QuickConnect kept installed+stopped (required by Photos/Drive).
+- SAS notification drop-in; optional **Tailscale 1.106.6** static binaries + systemd unit.
+
+**Tooling & docs**
+- NAS scripts: `build-arc3.sh`, `dom-write.py`, `mk-arcboot.sh`, `populate-arcboot.sh`,
+  `fat_grub.py` (block-level FAT edits, no mount), three installers, `verify-state.sh`.
+- PC helpers: env-configured SSH helpers, Arduino serial boot-log daemon, GRUB serial console
+  driver, reboot timer.
+- 27 reference renders of every LCD screen, offline UI tests, and docs `00`–`06`.
+
+### What it looks like
+
+<table>
+<tr>
+<td align="center"><img src="lcd/preview/home.png" width="384"><br><sub><b>Home</b></sub></td>
+<td align="center"><img src="lcd/preview/storage.png" width="384"><br><sub><b>Storage</b></sub></td>
+</tr>
+<tr>
+<td align="center"><img src="lcd/preview/network.png" width="384"><br><sub><b>Network</b></sub></td>
+<td align="center"><img src="lcd/preview/system.png" width="384"><br><sub><b>System</b></sub></td>
+</tr>
+<tr>
+<td align="center"><img src="lcd/preview/disks.png" width="384"><br><sub><b>Disks</b></sub></td>
+<td align="center"><img src="lcd/preview/clock.png" width="384"><br><sub><b>Night clock</b></sub></td>
+</tr>
+<tr>
+<td align="center"><img src="lcd/preview/settings.png" width="384"><br><sub><b>Settings overlay</b></sub></td>
+<td align="center"><img src="lcd/preview/alert.png" width="384"><br><sub><b>Alert banner</b></sub></td>
+</tr>
+<tr>
+<td align="center"><img src="lcd/preview/prompt_shutdown.png" width="384"><br><sub><b>Power button prompt</b></sub></td>
+<td align="center"><img src="lcd/preview/power_shutdown.png" width="384"><br><sub><b>Shutdown screen</b></sub></td>
+</tr>
+</table>
+
+<p>
+<img src="lcd/preview/splash_strip.png" width="760"><br>
+<sub>Boot splash animation frames (logo → logo + <code>booting DSM</code> → <code>booting DSM...</code>)</sub>
+</p>
+
+*Reference renders of the real 128×64 1-bit display, drawn with sample data by
+`lcd/preview_local.py` and upscaled ×3. More images (popups, reboot screen, logo) in
+[`docs/00-features.md`](docs/00-features.md).*
+
 ---
 
 ## What the final state looks like
@@ -67,6 +147,7 @@ systemd/
   sas-notification_send-override.conf  drop-in for SynologyApplicationService
   tailscaled.service          Tailscale unit (uses /usr/local/tailscale binaries)
 docs/
+  00-features.md              feature catalogue with every LCD screenshot (start here)
   01-state.md                 exact end state, partitions, files, timings, checklist
   02-reproduce.md             step-by-step from a stock PX4-300D to this state
   03-boot-chain.md            ARCBOOT + grub.cfg patch explained, serial recovery
@@ -78,6 +159,9 @@ docs/
 ---
 
 ## How to use this repo
+
+**If you want to see what you are getting** (features and screenshots, no commands):
+[`docs/00-features.md`](docs/00-features.md).
 
 **If you want the whole setup** (fresh DSM 7 install on a stock PX4-300D):
 

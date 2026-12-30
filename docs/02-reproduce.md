@@ -188,7 +188,8 @@ More detail and the recovery procedure (GRUB CLI over serial) are in `docs/03-bo
 
 ## 5. Front LCD UI and power button
 
-Hardware and behaviour are described in `docs/04-lcd-ui.md`; installation is one script:
+Hardware and behaviour are described in `docs/04-lcd-ui.md`, with reference screenshots of
+every screen in `docs/00-features.md`; installation is one script:
 
 ```sh
 sh $REPO/scripts/nas/install-lcd.sh

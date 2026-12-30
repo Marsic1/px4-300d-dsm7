@@ -25,6 +25,7 @@ lcd_ui.mount_exists = lambda mp: True
 lcd_ui.get_net_rate = lambda: ('eth1', 4.2, 2.9)
 lcd_ui.get_link_speed = lambda iface: 1000
 lcd_ui.get_mac = lambda iface: '00:11:32:00:00:01'
+lcd_ui._primary_iface = lambda: 'eth1'
 lcd_ui.get_ts_ip = lambda: '100.64.0.10'
 lcd_ui.get_ups = lambda: None
 lcd_ui.get_alert = lambda: None
